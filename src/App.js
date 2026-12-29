@@ -495,8 +495,15 @@ class App extends React.Component {
 	}
 
 	handleUpload = (e) => {
+		const input = e.currentTarget;
+		const file = input.files[0];
+		if (!file) {
+			return;
+		}
+
+		// Selecting the same file again only fires change if the input is empty.
+		input.value = '';
 		const fileReader = new FileReader();
-		fileReader.readAsText(e.target.files[0], "UTF-8");
 		fileReader.onload = e => {
 			let loadedData = JSON.parse(e.target.result);
 			if (loadedData != null) {
@@ -511,10 +518,12 @@ class App extends React.Component {
 						flowData.push(d);
 					}
 				});
+
+				// Build children before a pending render can read the imported nodes.
+				this.refreshCheck();
 			}
-			SelectItemById(startItemId);
-			refresh = true;
 		};
+		fileReader.readAsText(file, "UTF-8");
 	};
 
 	confirmClear = () => {
